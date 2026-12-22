@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADIN Punnett Square Lab — Genetics in Simple Words</title>
+<meta name="description" content="See how traits pass from parents to children: one-gene and two-gene crosses, blood types, sex-linked traits, family chances and a simulator. Simple words, exact maths, offline.">
+<style>
+:root{--bg:#0b1220;--card:#131c30;--card2:#0f1728;--line:#26355a;--ink:#e8eefb;--muted:#9db0d0;
+--green:#4cc38a;--amber:#f5b84c;--pink:#f27ea9;--blue:#5aa9e6;--red:#ef6f6f;--violet:#b18cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+.wrap{max-width:1060px;margin:0 auto;padding:20px 16px 60px}
+header{padding:26px 0 6px}
+h1{font-size:clamp(26px,5vw,40px);margin:0 0 6px}
+.sub{color:var(--muted);font-size:17px;max-width:760px}
+h2{font-size:23px;margin:0 0 4px}
+h3{font-size:17px;margin:18px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0}
+.hint{color:var(--muted);font-size:14.5px;margin:2px 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:13px;color:var(--muted);font-weight:600}
+select,input[type=number],input[type=text]{background:var(--card2);color:var(--ink);border:1px solid var(--line);
+border-radius:10px;padding:9px 11px;font-size:16px;min-height:44px}
+input[type=range]{accent-color:var(--green);width:180px;min-height:44px}
+button{background:var(--green);color:#06251a;border:0;border-radius:10px;padding:10px 16px;font-size:15.5px;
+font-weight:700;cursor:pointer;min-height:44px}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:active{transform:translateY(1px)}
+.grid-wrap{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start;margin-top:14px}
+table.punnett{border-collapse:separate;border-spacing:5px}
+table.punnett th{color:var(--muted);font-size:19px;padding:4px;min-width:52px}
+table.punnett td{width:76px;height:64px;text-align:center;vertical-align:middle;border-radius:12px;
+font-size:21px;font-weight:800;border:2px solid var(--line);background:var(--card2)}
+table.punnett td small{display:block;font-size:11.5px;font-weight:600;color:var(--muted)}
+td.ph-dom{border-color:var(--green)!important;background:rgba(76,195,138,.13)!important}
+td.ph-rec{border-color:var(--amber)!important;background:rgba(245,184,76,.13)!important}
+td.ph-mid{border-color:var(--pink)!important;background:rgba(242,126,169,.15)!important}
+td.ph-both{border-color:var(--violet)!important;background:rgba(177,140,255,.15)!important}
+td.ph-0{border-color:var(--green)!important;background:rgba(76,195,138,.13)!important}
+td.ph-1{border-color:var(--blue)!important;background:rgba(90,169,230,.14)!important}
+td.ph-2{border-color:var(--amber)!important;background:rgba(245,184,76,.13)!important}
+td.ph-3{border-color:var(--pink)!important;background:rgba(242,126,169,.15)!important}
+.big{font-size:30px;font-weight:800}
+.ratio{font-size:24px;font-weight:800;color:var(--green)}
+.bar-row{display:grid;grid-template-columns:170px 1fr 118px;gap:10px;align-items:center;margin:7px 0;font-size:15px}
+.bar{height:20px;background:var(--card2);border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green)}
+.bar.amber i{background:var(--amber)} .bar.pink i{background:var(--pink)} .bar.blue i{background:var(--blue)}
+.bar.violet i{background:var(--violet)} .bar.red i{background:var(--red)}
+.plain{background:var(--card2);border:1px solid var(--line);border-left:5px solid var(--green);
+border-radius:12px;padding:13px 15px;margin-top:14px;font-size:16px}
+.warn{border-left-color:var(--amber)}
+table.plain-table{border-collapse:collapse;width:100%;margin-top:10px;font-size:15.5px}
+table.plain-table th,table.plain-table td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+table.plain-table th{color:var(--muted);font-size:13.5px}
+.kpi-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-width:150px;flex:1}
+.kpi .v{font-size:26px;font-weight:800}
+.kpi .k{color:var(--muted);font-size:13.5px}
+.quiz-q{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card2)}
+.quiz-q p{margin:0 0 10px;font-weight:650}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;background:var(--card);color:var(--ink);
+border:1px solid var(--line);font-weight:600}
+.opt.right{border-color:var(--green);background:rgba(76,195,138,.16)}
+.opt.wrong{border-color:var(--red);background:rgba(239,111,111,.14)}
+.why{color:var(--muted);font-size:14.5px;margin-top:8px;display:none}
+footer{color:var(--muted);font-size:14.5px;margin-top:30px;text-align:center}
+footer a{color:var(--green)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--muted);margin-top:8px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+@media(max-width:640px){.bar-row{grid-template-columns:118px 1fr 92px;font-size:13.5px}
+table.punnett td{width:60px;height:56px;font-size:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>🧬 ADIN Punnett Square Lab</h1>
+<p class="sub">How do traits pass from parents to children? Pick the parents, see every
+possible child in the square, and read the chances in simple words — exact maths, no guessing.</p>
+</header>
+
+<section class="card" id="mono">
+<h2>1 · One gene</h2>
+<p class="hint">Every child gets one copy of a gene from each parent. A capital letter (T) is the
+<strong>strong</strong> copy — it shows even when only one is present. A small letter (t) is the
+<strong>quiet</strong> copy — it shows only when both copies are quiet.</p>
+<div class="row">
+<div class="field"><label for="trait">Trait</label>
+<select id="trait">
+<option value="pea">Pea plant height (T = tall, t = short)</option>
+<option value="flower">Flower colour (R = red, r = white)</option>
+<option value="seed">Pea seed shape (S = round, s = wrinkled)</option>
+<option value="custom">My own letters…</option>
+</select></div>
+<div class="field" id="custom-wrap" style="display:none"><label for="custom-letter">Strong-copy letter</label>
+<input type="text" id="custom-letter" value="A" maxlength="1" size="3"></div>
+<div class="field"><label for="p1">Parent 1</label><select id="p1"></select></div>
+<div class="field"><label for="p2">Parent 2</label><select id="p2"></select></div>
+<div class="field"><label for="model">How the copies mix</label>
+<select id="model">
+<option value="complete">Strong copy wins (normal)</option>
+<option value="incomplete">Mix in the middle (pink flowers)</option>
+<option value="codominant">Both show side by side</option>
+</select></div>
+<button class="ghost" id="testcross" type="button">Try a test cross</button>
+</div>
+<div class="grid-wrap">
+<div id="mono-grid"></div>
+<div style="flex:1;min-width:270px">
+<div class="hint" style="margin:0">What the children look like (phenotype ratio)</div>
+<div class="ratio" id="mono-ph-ratio"></div>
+<div id="mono-ph-bars"></div>
+<div class="hint" style="margin:12px 0 0">Copies inside the children (genotype ratio)</div>
+<div class="ratio" id="mono-gt-ratio" style="color:var(--blue)"></div>
+<div id="mono-gt-bars"></div>
+</div>
+</div>
+<div class="plain" id="mono-plain"></div>
+</section>
+
+<section class="card" id="di">
+<h2>2 · Two genes at once</h2>
+<p class="hint">Two different genes travel independently — like two separate coin tosses.
+Mendel's famous result: two mixed parents (AaBb × AaBb) give <strong>9 : 3 : 3 : 1</strong>.</p>
+<div class="row">
+<div class="field"><label for="d-p1a">Parent 1 · gene A</label><select id="d-p1a"></select></div>
+<div class="field"><label for="d-p1b">Parent 1 · gene B</label><select id="d-p1b"></select></div>
+<div class="field"><label for="d-p2a">Parent 2 · gene A</label><select id="d-p2a"></select></div>
+<div class="field"><label for="d-p2b">Parent 2 · gene B</label><select id="d-p2b"></select></div>
+</div>
+<div class="grid-wrap">
+<div id="di-grid"></div>
+<div style="flex:1;min-width:270px">
+<div class="hint" style="margin:0">What the children look like (out of 16 boxes)</div>
+<div class="ratio" id="di-ph-ratio"></div>
+<div id="di-ph-bars"></div>
+</div>
+</div>
+<div class="plain" id="di-plain"></div>
+</section>
+
+<section class="card" id="blood">
+<h2>3 · Blood type (A, B, AB, O)</h2>
+<p class="hint">Blood has three kinds of copy: A and B are both strong, O is quiet.
+A person with AO blood shows as type A but can pass O to a child — that is how two
+type-A parents can have a type-O child.</p>
+<div class="row">
+<div class="field"><label for="b-p1">Parent 1 blood</label><select id="b-p1"></select></div>
+<div class="field"><label for="b-p2">Parent 2 blood</label><select id="b-p2"></select></div>
+</div>
+<div id="blood-bars" style="margin-top:14px"></div>
+<div class="plain" id="blood-plain"></div>
+</section>
+
+<section class="card" id="sexlinked">
+<h2>4 · A gene on the X chromosome</h2>
+<p class="hint">Some traits ride on the X chromosome (red–green colour blindness is the classic
+example). Girls get two X copies; boys get one X and one Y — so a boy shows the quiet copy
+whenever his single X carries it.</p>
+<div class="row">
+<div class="field"><label for="x-mother">Mother</label>
+<select id="x-mother">
+<option value="AA">XᴬXᴬ — normal vision, not a carrier</option>
+<option value="Aa" selected>XᴬXᵃ — normal vision, carrier</option>
+<option value="aa">XᵃXᵃ — colour-blind</option>
+</select></div>
+<div class="field"><label for="x-father">Father</label>
+<select id="x-father">
+<option value="A" selected>XᴬY — normal vision</option>
+<option value="a">XᵃY — colour-blind</option>
+</select></div>
+</div>
+<div class="grid-wrap">
+<div id="x-grid"></div>
+<div style="flex:1;min-width:270px" id="x-summary"></div>
+</div>
+<div class="plain" id="x-plain"></div>
+</section>
+
+<section class="card" id="family">
+<h2>5 · Chances in a real family</h2>
+<p class="hint">Each child is a fresh toss — past children do not change the next child's chance.
+When both parents carry one quiet copy of a serious recessive condition, each child has a
+1-in-4 chance of having it. This section is education, not medical advice.</p>
+<div class="row">
+<div class="field"><label for="f-p">Chance for each child</label>
+<select id="f-p">
+<option value="0.25" selected>1 in 4 (25%) — both parents carriers</option>
+<option value="0.5">1 in 2 (50%) — test cross / one carrier parent</option>
+<option value="0.75">3 in 4 (75%) — strong trait, both parents mixed</option>
+<option value="0.0625">1 in 16 (6.25%) — both quiet traits together</option>
+</select></div>
+<div class="field"><label for="f-n">Number of children: <span id="f-n-label">4</span></label>
+<input type="range" id="f-n" min="1" max="10" value="4"></div>
+</div>
+<div class="kpi-row" id="family-kpis"></div>
+<div class="plain" id="family-plain"></div>
+<h3>Simulator — watch chance settle down</h3>
+<p class="hint">Simulate many children of two mixed parents (Aa × Aa). Small families jump
+around; big numbers settle near 3 : 1. The chi-square check says whether the result fits
+the expected ratio or is a real surprise.</p>
+<div class="row">
+<button type="button" data-sim="16">Simulate 16 children</button>
+<button type="button" data-sim="160">Simulate 160</button>
+<button type="button" data-sim="1600">Simulate 1,600</button>
+<button class="ghost" type="button" id="mendel">Check Mendel's real peas (556)</button>
+</div>
+<div id="sim-out"></div>
+</section>
+
+<section class="card" id="learn">
+<h2>6 · Learn it in simple words</h2>
+<div id="learn-list"></div>
+<h3>Quiz — 6 questions</h3>
+<div id="quiz"></div>
+<div class="plain" id="quiz-score" style="display:none"></div>
+</section>
+
+<footer>
+Built by ADIN — <a href="https://adin-company.netlify.app">adin-company.netlify.app</a><br>
+One file, fully offline, nothing you type leaves the page. Educational genetics — for real
+family health questions, talk to a doctor or genetic counsellor.
+</footer>
+</div>
+
+<script>
+// CORE-START
+"use strict";
+// ---------- exact fractions ----------
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a||1;}
+function reduceFraction(n,d){if(d===0)return[0,1];const g=gcd(n,d);return[n/g,d/g];}
+function fractionStr(n,d){const r=reduceFraction(n,d);return r[1]===1?String(r[0]):r[0]+"/"+r[1];}
+function pctStr(part,total){if(!total)return "0%";const p=100*part/total;
+  return (Math.round(p*10)/10).toString().replace(/\.0$/,"")+"%";}
+function ratioStr(counts){ // counts: array of numbers, zeros kept out by caller choice
+  const nz=counts.filter(c=>c>0); if(!nz.length)return "—";
+  let g=0; for(const c of nz)g=gcd(g,c);
+  return counts.map(c=>c/g).join(" : ");}
+function sortedCounts(counts){ // {key:count} -> [[key,count]...] count desc, key asc
+  return Object.entries(counts).sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1));}
+
+// ---------- one gene ----------
+function normalizePair(a,b){ // strong (uppercase) copy first
+  const rank=x=>x===x.toUpperCase()?0:1;
+  return rank(a)<=rank(b)?a+b:b+a;}
+function gametesMono(genotype){return [genotype[0],genotype[1]];}
+function crossMono(p1,p2){
+  const g1=gametesMono(p1),g2=gametesMono(p2),cells=[],genotypeCounts={};
+  for(const a of g1){const row=[];
+    for(const b of g2){const child=normalizePair(a,b);row.push(child);
+      genotypeCounts[child]=(genotypeCounts[child]||0)+1;}
+    cells.push(row);}
+  return {cells,genotypeCounts,total:4,rowGametes:g1,colGametes:g2};}
+function phenotypeMono(genotype,model){
+  const strong=genotype.split("").filter(c=>c===c.toUpperCase()).length;
+  if(model==="incomplete")return strong===2?"dom":strong===1?"mid":"rec";
+  if(model==="codominant")return strong===2?"dom":strong===1?"both":"rec";
+  return strong>=1?"dom":"rec";}
+function phenotypeCountsMono(genotypeCounts,model){
+  const out={};
+  for(const [g,c] of Object.entries(genotypeCounts)){
+    const p=phenotypeMono(g,model);out[p]=(out[p]||0)+c;}
+  return out;}
+function isCarrier(genotype){ // one strong, one quiet copy
+  return genotype[0]!==genotype[1];}
+// If one parent and the child's look are known, which genotypes could the
+// other parent have? (complete dominance) Empty array = impossible.
+function possibleOtherParent(knownParent,childPhenotype,letter){
+  const L=letter.toUpperCase(),l=letter.toLowerCase();
+  const options=[L+L,L+l,l+l];
+  return options.filter(other=>{
+    const counts=phenotypeCountsMono(crossMono(knownParent,other).genotypeCounts,"complete");
+    return (counts[childPhenotype]||0)>0;});}
+
+// ---------- two genes ----------
+function gametesDi(genotype){ // "AaBb" -> ["AB","Ab","aB","ab"]
+  const out=[];
+  for(const a of [genotype[0],genotype[1]])
+    for(const b of [genotype[2],genotype[3]])out.push(a+b);
+  return out;}
+function combineDi(g1,g2){ // "Ab"+"aB" -> "AaBb" (gene A pair, then gene B pair)
+  return normalizePair(g1[0],g2[0])+normalizePair(g1[1],g2[1]);}
+function phenotypeDi(genotype){ // complete dominance on both genes
+  return phenotypeMono(genotype.slice(0,2),"complete")+"-"+
+         phenotypeMono(genotype.slice(2,4),"complete");}
+function crossDi(p1,p2){
+  const g1=gametesDi(p1),g2=gametesDi(p2),cells=[],genotypeCounts={},phenotypeCounts={};
+  for(const a of g1){const row=[];
+    for(const b of g2){const child=combineDi(a,b);row.push(child);
+      genotypeCounts[child]=(genotypeCounts[child]||0)+1;
+      const p=phenotypeDi(child);phenotypeCounts[p]=(phenotypeCounts[p]||0)+1;}
+    cells.push(row);}
+  return {cells,genotypeCounts,phenotypeCounts,total:16,rowGametes:g1,colGametes:g2};}
+
+// ---------- blood type ----------
+const BLOOD_GENOTYPES=["AA","AO","BB","BO","AB","OO"];
+function bloodPhenotype(genotype){
+  const hasA=genotype.includes("A"),hasB=genotype.includes("B");
+  if(hasA&&hasB)return "AB"; if(hasA)return "A"; if(hasB)return "B"; return "O";}
+function normalizeBlood(a,b){const order={A:0,B:1,O:2};
+  return order[a]<=order[b]?a+b:b+a;}
+function bloodCross(p1,p2){
+  const genotypeCounts={},phenotypeCounts={};
+  for(const a of p1)for(const b of p2){
+    const child=normalizeBlood(a,b);
+    genotypeCounts[child]=(genotypeCounts[child]||0)+1;
+    const t=bloodPhenotype(child);
+    phenotypeCounts[t]=(phenotypeCounts[t]||0)+1;}
+  return {genotypeCounts,phenotypeCounts,total:4};}
+
+// ---------- sex-linked recessive (X chromosome) ----------
+// mother: "AA" | "Aa" | "aa" (her two X copies); father: "A" | "a" (his X, plus Y)
+function sexLinkedCross(mother,father){
+  const cells=[],daughters={},sons={};
+  for(const m of mother){
+    const row=[];
+    // daughter: father's X + mother's copy; son: mother's copy + Y
+    const dGen=normalizePair(father,m);
+    const dPhen=dGen==="aa"?"affected":(dGen==="Aa"?"carrier":"normal");
+    row.push({sex:"daughter",genotype:"X"+dGen[0]+"X"+dGen[1],phenotype:dPhen});
+    daughters[dPhen]=(daughters[dPhen]||0)+1;
+    const sPhen=m==="a"?"affected":"normal";
+    row.push({sex:"son",genotype:"X"+m+"Y",phenotype:sPhen});
+    sons[sPhen]=(sons[sPhen]||0)+1;
+    cells.push(row);}
+  return {cells,daughters,sons,total:4};}
+
+// ---------- family probability (binomial) ----------
+function binom(n,k){if(k<0||k>n)return 0;let r=1;
+  for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return Math.round(r);}
+function binomProb(p,n,k){return binom(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k);}
+function atLeastOne(p,n){return 1-Math.pow(1-p,n);}
+function noneOf(p,n){return Math.pow(1-p,n);}
+function allOf(p,n){return Math.pow(p,n);}
+function expectedCount(p,n){return p*n;}
+// Both parents carriers (Aa x Aa): a child who does NOT have the condition
+// still has a 2-in-3 chance of being a carrier. Derived, not hard-coded:
+function unaffectedCarrierChance(){
+  const counts=crossMono("Aa","Aa").genotypeCounts; // AA:1 Aa:2 aa:1
+  return counts["Aa"]/(counts["AA"]+counts["Aa"]);}
+
+// ---------- chi-square goodness of fit ----------
+function lnGamma(x){ // Lanczos approximation
+  const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,
+    771.32342877765313,-176.61502916214059,12.507343278686905,
+    -0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(x<0.5)return Math.log(Math.PI/Math.sin(Math.PI*x))-lnGamma(1-x);
+  x-=1;let a=c[0];const t=x+7.5;
+  for(let i=1;i<c.length;i++)a+=c[i]/(x+i);
+  return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a);}
+function gammaP(a,x){ // regularized lower incomplete gamma P(a,x)
+  if(x<=0)return 0;
+  if(x<a+1){ // series
+    let ap=a,sum=1/a,del=sum;
+    for(let n=0;n<500;n++){ap+=1;del*=x/ap;sum+=del;
+      if(Math.abs(del)<Math.abs(sum)*1e-14)break;}
+    return sum*Math.exp(-x+a*Math.log(x)-lnGamma(a));}
+  return 1-gammaQ(a,x);}
+function gammaQ(a,x){ // regularized upper incomplete gamma Q(a,x)
+  if(x<=0)return 1;
+  if(x<a+1)return 1-gammaP(a,x);
+  const tiny=1e-300; // continued fraction
+  let b=x+1-a,c=1/tiny,d=1/b,h=d;
+  for(let i=1;i<500;i++){const an=-i*(i-a);b+=2;d=an*d+b;
+    if(Math.abs(d)<tiny)d=tiny;c=b+an/c;if(Math.abs(c)<tiny)c=tiny;
+    d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-14)break;}
+  return Math.exp(-x+a*Math.log(x)-lnGamma(a))*h;}
+function chiSquare(observed,expectedProbs){
+  const total=observed.reduce((s,v)=>s+v,0);
+  const expected=expectedProbs.map(p=>p*total);
+  let stat=0;
+  for(let i=0;i<observed.length;i++)
+    stat+=Math.pow(observed[i]-expected[i],2)/expected[i];
+  const df=observed.length-1;
+  const p=gammaQ(df/2,stat/2); // chance of a fit this bad or worse, by luck alone
+  return {stat,df,p,expected,total};}
+
+// ---------- simulator (seeded, reproducible) ----------
+function mulberry32(seed){let a=seed>>>0;return function(){
+  a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function simulateCross(p1,p2,n,seed){
+  const rand=mulberry32(seed),counts={};
+  for(let i=0;i<n;i++){
+    const a=p1[rand()<0.5?0:1],b=p2[rand()<0.5?0:1];
+    const child=normalizePair(a,b);
+    counts[child]=(counts[child]||0)+1;}
+  return counts;}
+
+const QUIZ=[
+ {q:"Two mixed parents (Aa × Aa). What share of children show the quiet trait?",
+  options:["1 in 2","1 in 4","3 in 4","None — the strong copy always wins"],answer:1,
+  why:"The square gives AA, Aa, Aa, aa. Only aa shows the quiet trait: 1 of 4 boxes."},
+ {q:"A tall pea plant (T?) is crossed with a short one (tt) and half the children are short. The tall parent must be…",
+  options:["TT","Tt","tt","Impossible to know"],answer:1,
+  why:"This is a test cross. Short children (tt) needed a t from the tall parent, so it carries one: Tt."},
+ {q:"Snapdragon flowers: red (RR) × white (rr) gives all pink children. Pink × pink gives…",
+  options:["All pink","Half red, half white","1 red : 2 pink : 1 white","3 pink : 1 white"],answer:2,
+  why:"Incomplete dominance: Rr is pink. The square gives RR, Rr, Rr, rr — so 1 : 2 : 1."},
+ {q:"A type-AB parent and a type-O parent have a child. The child's blood can be…",
+  options:["AB or O","A or B","Only AB","Any of A, B, AB, O"],answer:1,
+  why:"The AB parent passes A or B; the O parent passes O. Children are AO (type A) or BO (type B) — never AB, never O."},
+ {q:"Both parents carry one quiet copy of a recessive condition. Each child has a 1-in-4 chance of having it. They already have one healthy child. The next child's chance is…",
+  options:["Lower — luck was used up","Higher — it is due","Still 1 in 4","Zero"],answer:2,
+  why:"Each child is a fresh toss of the same square. Past children never change the next child's chance."},
+ {q:"A carrier mother (XᴬXᵃ) and a normal father (XᴬY) have a son. His chance of colour blindness is…",
+  options:["1 in 4","1 in 2","3 in 4","Zero — boys cannot get it from mother"],answer:1,
+  why:"A son gets his only X from his mother. Half her X copies carry the quiet gene, so 1 in 2 sons."}
+];
+// CORE-END
+
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+const TRAITS={
+ pea:{letter:"T",dom:"Tall",rec:"Short",mid:"Medium height",both:"Tall + short parts"},
+ flower:{letter:"R",dom:"Red",rec:"White",mid:"Pink",both:"Red and white patches"},
+ seed:{letter:"S",dom:"Round",rec:"Wrinkled",mid:"Half-wrinkled",both:"Round and wrinkled parts"},
+ custom:{letter:"A",dom:"Strong trait shows",rec:"Quiet trait shows",mid:"Middle mix",both:"Both show"}
+};
+function currentTrait(){
+  const key=$("trait").value;const t={...TRAITS[key]};
+  if(key==="custom"){
+    let ch=($("custom-letter").value||"A").replace(/[^a-zA-Z]/g,"A")[0]||"A";
+    t.letter=ch.toUpperCase();}
+  return t;}
+function genotypeOptions(letter){
+  const L=letter,l=letter.toLowerCase();
+  return [[L+L,L+L+" — two strong copies"],[L+l,L+l+" — mixed (carrier)"],
+          [l+l,l+l+" — two quiet copies"]];}
+function fillSelect(el,options,value){
+  el.innerHTML=options.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+  if(value&&options.some(o=>o[0]===value))el.value=value;}
+function barsHTML(rows){ // rows: [label,count,total,colorClass]
+  return rows.map(([label,count,total,color])=>
+   `<div class="bar-row"><span>${label}</span>
+    <span class="bar ${color||""}"><i style="width:${total?100*count/total:0}%"></i></span>
+    <span>${count}/${total} · ${fractionStr(count,total)} · ${pctStr(count,total)}</span></div>`).join("");}
+
+// ----- one gene -----
+function refreshMonoOptions(){
+  const t=currentTrait(),opts=genotypeOptions(t.letter);
+  const keep1=$("p1").value,keep2=$("p2").value;
+  const map=v=>{if(!v)return null;const L=t.letter,l=t.letter.toLowerCase();
+    const strong=v.split("").filter(c=>c===c.toUpperCase()).length;
+    return strong===2?L+L:strong===1?L+l:l+l;};
+  fillSelect($("p1"),opts,map(keep1)||t.letter+t.letter.toLowerCase());
+  fillSelect($("p2"),opts,map(keep2)||t.letter+t.letter.toLowerCase());
+  $("custom-wrap").style.display=$("trait").value==="custom"?"":"none";}
+function renderMono(){
+  const t=currentTrait(),model=$("model").value;
+  const p1=$("p1").value,p2=$("p2").value;
+  const cross=crossMono(p1,p2);
+  const phCounts=phenotypeCountsMono(cross.genotypeCounts,model);
+  const labels={dom:t.dom,rec:t.rec,mid:t.mid,both:t.both};
+  const colors={dom:"",rec:"amber",mid:"pink",both:"violet"};
+  let html=`<table class="punnett"><tr><th></th>`+
+    cross.colGametes.map(g=>`<th>${g}</th>`).join("")+"</tr>";
+  cross.cells.forEach((row,i)=>{
+    html+=`<tr><th>${cross.rowGametes[i]}</th>`+row.map(child=>{
+      const ph=phenotypeMono(child,model);
+      return `<td class="ph-${ph}">${child}<small>${labels[ph]}</small></td>`;}).join("")+"</tr>";});
+  html+="</table>";
+  $("mono-grid").innerHTML=html;
+  const phOrder=["dom","mid","both","rec"].filter(k=>phCounts[k]);
+  $("mono-ph-ratio").textContent=ratioStr(phOrder.map(k=>phCounts[k]));
+  $("mono-ph-bars").innerHTML=barsHTML(phOrder.map(k=>[labels[k],phCounts[k],4,colors[k]]));
+  const strongCount=g=>g.split("").filter(c=>c===c.toUpperCase()).length;
+  const gt=Object.entries(cross.genotypeCounts)
+    .sort((a,b)=>strongCount(b[0])-strongCount(a[0])); // AA : Aa : aa order
+  $("mono-gt-ratio").textContent=ratioStr(gt.map(([,c])=>c));
+  $("mono-gt-bars").innerHTML=barsHTML(gt.map(([g,c])=>
+    [g+(isCarrier(g)?" (carrier)":""),c,4,"blue"]));
+  const domN=phCounts.dom||0,recN=phCounts.rec||0;
+  let plain=`<strong>${p1} × ${p2}:</strong> out of every 4 children on average, `+
+    phOrder.map(k=>`<strong>${phCounts[k]}</strong> ${labels[k].toLowerCase()}`).join(", ")+". ";
+  if(model==="complete"&&isCarrier(p1)&&isCarrier(p2))
+    plain+="Both parents look the same, but each hides a quiet copy — that is why the quiet trait can appear in a child. ";
+  if(model==="complete"&&recN===0)
+    plain+=`No child can show “${t.rec.toLowerCase()}” from this pair. `;
+  if(model==="incomplete")
+    plain+="Here the mixed copy does not hide — it blends, so the middle look appears. ";
+  if(model==="codominant")
+    plain+="Here both copies speak at once — neither hides the other. ";
+  plain+="These are chances for each child, not a promise for any one family.";
+  $("mono-plain").innerHTML=plain;}
+
+// ----- two genes -----
+function refreshDiOptions(){
+  fillSelect($("d-p1a"),genotypeOptions("A"),$("d-p1a").value||"Aa");
+  fillSelect($("d-p2a"),genotypeOptions("A"),$("d-p2a").value||"Aa");
+  fillSelect($("d-p1b"),genotypeOptions("B"),$("d-p1b").value||"Bb");
+  fillSelect($("d-p2b"),genotypeOptions("B"),$("d-p2b").value||"Bb");}
+function renderDi(){
+  const p1=$("d-p1a").value+$("d-p1b").value;
+  const p2=$("d-p2a").value+$("d-p2b").value;
+  const cross=crossDi(p1,p2);
+  const labels={"dom-dom":"Both strong show","dom-rec":"A strong, b quiet",
+    "rec-dom":"a quiet, B strong","rec-rec":"Both quiet show"};
+  const order=["dom-dom","dom-rec","rec-dom","rec-rec"];
+  const present=order.filter(k=>cross.phenotypeCounts[k]);
+  let html=`<table class="punnett"><tr><th></th>`+
+    cross.colGametes.map(g=>`<th>${g}</th>`).join("")+"</tr>";
+  cross.cells.forEach((row,i)=>{
+    html+=`<tr><th>${cross.rowGametes[i]}</th>`+row.map(child=>{
+      const idx=order.indexOf(phenotypeDi(child));
+      return `<td class="ph-${idx}" style="width:66px;height:56px;font-size:17px">${child}</td>`;}).join("")+"</tr>";});
+  html+="</table>";
+  $("di-grid").innerHTML=html;
+  $("di-ph-ratio").textContent=ratioStr(present.map(k=>cross.phenotypeCounts[k]));
+  const colors=["","blue","amber","pink"];
+  $("di-ph-bars").innerHTML=barsHTML(present.map(k=>
+    [labels[k],cross.phenotypeCounts[k],16,colors[order.indexOf(k)]]));
+  const both=cross.phenotypeCounts["rec-rec"]||0;
+  $("di-plain").innerHTML=`<strong>${p1} × ${p2}:</strong> 16 boxes, `+
+    present.map(k=>`<strong>${cross.phenotypeCounts[k]}</strong> ${labels[k].toLowerCase()}`).join(", ")+
+    `. The chance both quiet traits show together in one child is ${fractionStr(both,16)} (${pctStr(both,16)}). `+
+    "Each gene still follows its own 3 : 1 — the two patterns simply multiply.";}
+
+// ----- blood -----
+function renderBlood(){
+  const p1=$("b-p1").value,p2=$("b-p2").value;
+  const cross=bloodCross(p1,p2);
+  const order=["A","B","AB","O"].filter(t=>cross.phenotypeCounts[t]);
+  const colors={A:"",B:"blue",AB:"violet",O:"amber"};
+  $("blood-bars").innerHTML=barsHTML(order.map(t=>
+    ["Type "+t,cross.phenotypeCounts[t],4,colors[t]]));
+  const impossible=["A","B","AB","O"].filter(t=>!cross.phenotypeCounts[t]);
+  $("blood-plain").innerHTML=
+    `<strong>${bloodPhenotype(p1)} (${p1}) × ${bloodPhenotype(p2)} (${p2}):</strong> `+
+    order.map(t=>`type ${t} ${fractionStr(cross.phenotypeCounts[t],4)}`).join(", ")+". "+
+    (impossible.length?`Type ${impossible.join(", type ")} cannot happen with this pair. `:"")+
+    "A hidden O copy is common — blood type alone does not tell the whole story.";}
+
+// ----- sex-linked -----
+function renderSexLinked(){
+  const mother=$("x-mother").value,father=$("x-father").value;
+  const cross=sexLinkedCross(mother,father);
+  const pretty=g=>g.replace(/A/g,"ᴬ").replace(/a/g,"ᵃ");
+  let html=`<table class="punnett"><tr><th></th><th>X${father==="A"?"ᴬ":"ᵃ"} (father)</th><th>Y (father)</th></tr>`;
+  cross.cells.forEach((row,i)=>{
+    html+=`<tr><th>X${mother[i]==="A"?"ᴬ":"ᵃ"} (mother)</th>`+row.map(cell=>{
+      const cls=cell.phenotype==="affected"?"ph-rec":cell.phenotype==="carrier"?"ph-mid":"ph-dom";
+      return `<td class="${cls}" style="width:104px">${pretty(cell.genotype)}<small>${cell.sex} · ${cell.phenotype}</small></td>`;}).join("")+"</tr>";});
+  html+="</table>";
+  $("x-grid").innerHTML=html;
+  const line=(title,counts)=>`<h3 style="margin-top:0">${title}</h3>`+
+    barsHTML(["normal","carrier","affected"].filter(k=>counts[k])
+      .map(k=>[k==="affected"?"Colour-blind":k==="carrier"?"Carrier (normal vision)":"Normal vision",
+        counts[k],2,k==="affected"?"amber":k==="carrier"?"pink":""]));
+  $("x-summary").innerHTML=line("Daughters",cross.daughters)+line("Sons",cross.sons);
+  const sonAff=cross.sons.affected||0,dauAff=cross.daughters.affected||0;
+  $("x-plain").innerHTML=
+    `Out of every 2 sons on average, <strong>${sonAff}</strong> colour-blind; `+
+    `out of every 2 daughters, <strong>${dauAff}</strong> colour-blind`+
+    ((cross.daughters.carrier)?` and <strong>${cross.daughters.carrier}</strong> carrier${cross.daughters.carrier>1?"s":""}`:"")+
+    ". A father passes his X only to daughters — so a father never passes this trait to his son.";}
+
+// ----- family chances -----
+function renderFamily(){
+  const p=parseFloat($("f-p").value),n=parseInt($("f-n").value,10);
+  $("f-n-label").textContent=n;
+  const pct=x=>(Math.round(x*1000)/10).toString().replace(/\.0$/,"")+"%";
+  $("family-kpis").innerHTML=
+    `<div class="kpi"><div class="v">${pct(atLeastOne(p,n))}</div><div class="k">at least one of ${n} children</div></div>
+     <div class="kpi"><div class="v">${pct(noneOf(p,n))}</div><div class="k">none of the ${n}</div></div>
+     <div class="kpi"><div class="v">${pct(allOf(p,n))}</div><div class="k">all ${n} children</div></div>
+     <div class="kpi"><div class="v">${expectedCount(p,n).toFixed(2).replace(/\.?0+$/,"")}</div><div class="k">expected number, on average</div></div>`;
+  let plain=`With a ${pct(p)} chance for each child, in a family of ${n} the chance at least one child has it is `+
+    `<strong>${pct(atLeastOne(p,n))}</strong> — bigger than ${pct(p)}, because there are ${n} separate chances. `;
+  if(p===0.25)
+    plain+=`And a child of two carriers who does <em>not</em> have the condition still has a `+
+      `<strong>${fractionStr(2,3)}</strong> (about 67%) chance of being a carrier — `+
+      `the healthy boxes are AA, Aa, Aa, and two of the three carry the quiet copy.`;
+  $("family-plain").innerHTML=plain;}
+let simSeed=20261222;
+function renderSim(observed,label){
+  const total=observed.reduce((s,v)=>s+v,0);
+  const fit=chiSquare(observed,[0.75,0.25]);
+  const verdict=fit.p>0.05
+    ?"This fits the 3 : 1 idea well — the gap is the size luck alone makes."
+    :"This would be a real surprise under 3 : 1 — luck alone rarely does this.";
+  $("sim-out").innerHTML=
+    `<h3>${label}</h3>`+
+    barsHTML([["Strong trait shows",observed[0],total,""],
+              ["Quiet trait shows",observed[1],total,"amber"]])+
+    `<div class="plain">Expected under 3 : 1 — about <strong>${fit.expected[0].toFixed(1)}</strong> and `+
+    `<strong>${fit.expected[1].toFixed(1)}</strong>. Chi-square = <strong>${fit.stat.toFixed(2)}</strong> `+
+    `(p ≈ ${fit.p<0.001?"< 0.001":fit.p.toFixed(3)}). ${verdict}</div>`;}
+
+// ----- learn + quiz -----
+const LEARN=[
+ ["Gene and copies","A gene is one instruction. You carry two copies of most genes — one from each parent. Different versions of a copy are called alleles."],
+ ["Strong and quiet","A dominant (strong) allele shows with just one copy. A recessive (quiet) allele shows only with two copies. Quiet does not mean weak or rare — it only means hidden."],
+ ["Carrier","A carrier has one strong and one quiet copy. They look normal but can pass the quiet copy to a child. Two carriers: each child 1 in 4 quiet-trait, 2 in 4 carrier, 1 in 4 clear."],
+ ["Genotype vs phenotype","Genotype is the copies inside (Aa). Phenotype is what you see (tall). Same look can hide different copies — that is why a test cross exists."],
+ ["Test cross","Cross the mystery parent with a quiet-trait partner (aa). If any child shows the quiet trait, the mystery parent was carrying it (Aa). All strong children points to AA."],
+ ["Two genes","Genes on different chromosomes assort independently, so chances multiply: 3/4 × 3/4 = 9/16 both strong, and so on — Mendel's 9 : 3 : 3 : 1."],
+ ["Not everything is one gene","Height, skin colour and most human traits come from many genes plus life itself. Punnett squares are exact for one-gene traits and a first model for the rest — real family health questions belong with a doctor."]
+];
+function renderLearn(){
+  $("learn-list").innerHTML=LEARN.map(([t,b])=>
+    `<p><strong>${t}.</strong> ${b}</p>`).join("");}
+let quizAnswered=0,quizRight=0;
+function renderQuiz(){
+  $("quiz").innerHTML=QUIZ.map((item,qi)=>
+    `<div class="quiz-q"><p>${qi+1}. ${item.q}</p>`+
+    item.options.map((opt,oi)=>
+      `<button type="button" class="opt" data-q="${qi}" data-o="${oi}">${opt}</button>`).join("")+
+    `<div class="why" id="why-${qi}">${item.why}</div></div>`).join("");
+  document.querySelectorAll(".opt").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const qi=+btn.dataset.q,oi=+btn.dataset.o;
+      const box=btn.parentElement;
+      if(box.dataset.done)return;box.dataset.done="1";
+      quizAnswered++;
+      box.querySelectorAll(".opt").forEach((b,i)=>{
+        if(i===QUIZ[qi].answer)b.classList.add("right");
+        else if(i===oi)b.classList.add("wrong");});
+      if(oi===QUIZ[qi].answer)quizRight++;
+      $("why-"+qi).style.display="block";
+      if(quizAnswered===QUIZ.length){
+        const s=$("quiz-score");s.style.display="block";
+        s.innerHTML=`<strong>Score: ${quizRight} / ${QUIZ.length}.</strong> `+
+          (quizRight===QUIZ.length?"Perfect — you read a Punnett square like Mendel.":
+           quizRight>=4?"Strong. Re-read the ones you missed above.":
+           "Good start — scroll up, play with the squares, then try again by reloading.");}
+    });});}
+
+// ----- wiring -----
+function init(){
+  refreshMonoOptions();
+  $("p1").value="Tt";$("p2").value="Tt";
+  refreshDiOptions();
+  fillSelect($("b-p1"),BLOOD_GENOTYPES.map(g=>[g,`Type ${bloodPhenotype(g)} (${g})`]),"AO");
+  fillSelect($("b-p2"),BLOOD_GENOTYPES.map(g=>[g,`Type ${bloodPhenotype(g)} (${g})`]),"BO");
+  renderMono();renderDi();renderBlood();renderSexLinked();renderFamily();
+  renderLearn();renderQuiz();
+  $("trait").addEventListener("change",()=>{refreshMonoOptions();renderMono();});
+  $("custom-letter").addEventListener("input",()=>{refreshMonoOptions();renderMono();});
+  ["p1","p2","model"].forEach(id=>$(id).addEventListener("change",renderMono));
+  $("testcross").addEventListener("click",()=>{
+    const t=currentTrait();
+    $("model").value="complete";
+    $("p1").value=t.letter+t.letter.toLowerCase();
+    $("p2").value=t.letter.toLowerCase()+t.letter.toLowerCase();
+    renderMono();});
+  ["d-p1a","d-p1b","d-p2a","d-p2b"].forEach(id=>$(id).addEventListener("change",renderDi));
+  ["b-p1","b-p2"].forEach(id=>$(id).addEventListener("change",renderBlood));
+  ["x-mother","x-father"].forEach(id=>$(id).addEventListener("change",renderSexLinked));
+  ["f-p","f-n"].forEach(id=>$(id).addEventListener("input",renderFamily));
+  document.querySelectorAll("[data-sim]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const n=+btn.dataset.sim;simSeed+=1;
+      const counts=simulateCross("Aa","Aa",n,simSeed);
+      const quiet=counts["aa"]||0;
+      renderSim([n-quiet,quiet],`Simulated ${n.toLocaleString()} children of Aa × Aa`);});});
+  $("mendel").addEventListener("click",()=>{
+    // Mendel's dihybrid peas: 315 round-yellow, 108 round-green,
+    // 101 wrinkled-yellow, 32 wrinkled-green (total 556) vs 9:3:3:1.
+    const observed=[315,108,101,32];
+    const fit=chiSquare(observed,[9/16,3/16,3/16,1/16]);
+    $("sim-out").innerHTML=
+      `<h3>Mendel's real peas, 1860s — 556 seeds</h3>`+
+      barsHTML([["Round + yellow",315,556,""],["Round + green",108,556,"blue"],
+                ["Wrinkled + yellow",101,556,"amber"],["Wrinkled + green",32,556,"pink"]])+
+      `<div class="plain">Expected under 9 : 3 : 3 : 1 — `+
+      fit.expected.map(e=>e.toFixed(1)).join(", ")+
+      `. Chi-square = <strong>${fit.stat.toFixed(2)}</strong> (p ≈ ${fit.p.toFixed(3)}). `+
+      `A fit this good says Mendel's idea was right: two genes, travelling independently.</div>`;});
+}
+init();
+</script>
+</body>
+</html>
